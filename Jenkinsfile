@@ -87,14 +87,22 @@ pipeline {
                 echo "============================================"
 
                 sh """
-                    # Verifica la versión de Python disponible
+                    echo "Verificando Python..."
                     python3 --version
 
-                    # Instala las dependencias listadas en requirements.txt
-                    # --no-cache-dir evita problemas de disco en contenedores
-                    pip3 install --no-cache-dir -r requirements.txt
+                    echo "Creando entorno virtual..."
+                    python3 -m venv venv
 
-                    # Crea la carpeta de reportes si no existe
+                    echo "Activando entorno virtual..."
+                    . venv/bin/activate
+
+                    echo "Actualizando pip..."
+                    pip install --upgrade pip
+
+                    echo "Instalando dependencias..."
+                    pip install --no-cache-dir -r requirements.txt
+
+                    echo "Creando carpeta de reportes..."
                     mkdir -p ${REPORTS_DIR}
 
                     echo "Dependencias instaladas correctamente."
@@ -153,7 +161,7 @@ pipeline {
                 // en Jenkins → Manage Jenkins → Configure System → SonarQube
                 withSonarQubeEnv("SonarQube") {
                     sh """
-                        sonar-scanner \\
+                        \
                             -Dsonar.projectKey=${SONAR_PROJECT_KEY} \\
                             -Dsonar.projectName="${SONAR_PROJECT_NAME}" \\
                             -Dsonar.projectVersion=1.0 \\
